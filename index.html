@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>KB-ANT-BUD</title>
+
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            html {
+                scroll-behavior: smooth;
+                scroll-snap-type: y mandatory;
+            }
+
+            nav {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+
+                position: sticky;
+                top: 0;
+                z-index: 100;
+
+                width: 100%;
+                height: 100px;
+
+                padding: 10px 20px;
+
+                background-color: white;
+                box-shadow: 0 4px 5px rgba(0, 0, 0, 0.1);
+            }
+
+            .logo {
+                position: relative;
+                height: 80px;
+                z-index: 200;
+            }
+
+            .hamburger {
+                display: none;
+                font-size: 2rem;
+                cursor: pointer;
+                background: none;
+                border: none;
+
+                z-index: 200;
+            }
+
+            .menu {
+                display: flex;
+                gap: 20px;
+
+                list-style: none;
+            }
+
+            @media (max-width: 768px) {
+                .hamburger {
+                    display: block;
+                }
+
+                .menu {
+                    position: absolute;
+                    top: 95px;
+                    left: 0;
+                    width: 100%;
+
+                    padding-top: 15px;
+                    padding-bottom: 15px;
+
+                    flex-direction: column;
+                    align-items: center;
+                    background-color: white;
+
+                    transform: translateY(-20px);
+                    opacity: 0;
+                    pointer-events: none;
+
+                    box-shadow: 0 4px 5px rgba(0, 0, 0, 0.1);
+
+                    transition: all 0.3s ease;
+                }
+
+                .menu.active {
+                    transform: translateY(0);
+                    opacity: 1;
+                    pointer-events: auto;
+                }
+            }
+
+            .menu a {
+                text-decoration: none;
+                color: black;
+                font-size: 1.3rem;
+            }
+
+            section {
+                min-height: calc(100vh - 100px);
+                scroll-snap-align: start;
+                scroll-margin-top: 100px;
+
+                padding: 80px;
+                padding-bottom: 180px;
+            }
+
+            section.gray {
+                background-color: #f5f5f5;
+            }
+
+            section:last-of-type {
+                min-height: calc(100vh - 100px - 40px);
+            }
+
+            footer {
+                text-align: center;
+                height: 40px;
+                padding: 10px;
+                background-color: white;
+                box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            }
+
+            #hero {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                text-align: center;
+
+                color: #111;
+            }
+
+            .hero-content {
+                max-width: 800px;
+                padding: 20px;
+            }
+
+            .hero-content h1 {
+                font-size: 3rem;
+                line-height: 1.2;
+                margin-bottom: 20px;
+            }
+
+            .hero-lead {
+                font-size: 1.3rem;
+                margin-bottom: 10px;
+                color: #333;
+            }
+
+            .hero-sub {
+                font-size: 1.1rem;
+                margin-bottom: 30px;
+                color: #555;
+            }
+
+            .hero-buttons {
+                display: flex;
+                gap: 15px;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            @media (max-width: 768px) {
+                .hero-content h1 {
+                    font-size: 2.2rem;
+                }
+
+                .hero-lead {
+                    font-size: 1.1rem;
+                }
+            }
+
+            #services {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                padding: 60px 20px;
+            }
+
+            .services-container {
+                width: 100%;
+                max-width: 900px;
+                text-align: center;
+            }
+
+            .services-container h2 {
+                font-size: 2.2rem;
+                margin-bottom: 15px;
+            }
+
+            .services-intro {
+                margin-bottom: 50px;
+                color: #555;
+                line-height: 1.7;
+            }
+
+            .services-list {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 40px 50px;
+                text-align: left;
+            }
+            @media (max-width: 768px) {
+                .services-list {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .service-item h3 {
+                margin-bottom: 10px;
+                font-size: 1.15rem;
+            }
+
+            .service-item p {
+                color: #555;
+                line-height: 1.6;
+            }
+
+            #projects {
+                text-align: center;
+            }
+
+            #projects h2 {
+                font-size: 2rem;
+                margin-bottom: 40px;
+            }
+
+            .projects-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: 15px;
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            .projects-grid img {
+                width: 100%;
+                height: 250px;
+                object-fit: cover;
+                cursor: pointer;
+
+                border-radius: 8px;
+
+                transition: transform 0.3s ease;
+            }
+
+            .projects-grid img:hover {
+                transform: scale(1.05);
+            }
+
+            .lightbox {
+                position: fixed;
+                top: 0;
+                left: 0;
+
+                width: 100%;
+                height: 100%;
+
+                background: rgba(0,0,0,0.9);
+
+                display: none;
+                align-items: center;
+                justify-content: center;
+
+                z-index: 1000;
+            }
+
+            .lightbox img {
+                max-width: 90%;
+                max-height: 90%;
+            }
+
+            .lightbox.active {
+                display: flex;
+            }
+
+            .close {
+                position: absolute;
+                top: 20px;
+                right: 30px;
+
+                font-size: 40px;
+                color: white;
+                cursor: pointer;
+            }
+
+            #contact {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .contact-content {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 60px;
+                width: 100%;
+                max-width: 1200px;
+            }
+
+            .contact-left {
+                flex: 1;
+            }
+
+            .contact-left h2 {
+                font-size: 2rem;
+                margin-bottom: 20px;
+            }
+
+            .contact-lead {
+                margin-bottom: 25px;
+                color: #555;
+            }
+
+            .contact-data {
+                margin-bottom: 30px;
+                line-height: 1.8;
+            }
+
+            .contact-data a {
+                color: black;
+                text-decoration: none;
+            }
+
+            .contact-data a:hover {
+                text-decoration: underline;
+            }
+
+            .contact-right {
+                flex: 1;
+            }
+
+            .contact-right iframe {
+                width: 100%;
+                height: 350px;
+                border: none;
+            }
+
+            @media (max-width: 768px) {
+                .contact-content {
+                    flex-direction: column;
+                    gap: 30px;
+                    text-align: center;
+                }
+
+                .contact-right iframe {
+                    height: 250px;
+                }
+            }
+
+            .btn {
+                padding: 12px 24px;
+                font-weight: bold;
+                text-decoration: none;
+                border-radius: 5px;
+                transition: 0.3s;
+            }
+
+            .primary {
+                background-color: #f4b400;
+                color: black;
+            }
+
+            .primary:hover {
+                background-color: #d99c00;
+            }
+
+            .secondary {
+                background-color: #f5f5f5;
+                color: black;
+            }
+
+            .secondary:hover {
+                background-color: #e0e0e0;
+            }
+        </style>
+    </head>
+    <body>
+        <nav>
+            <a href="#hero"><img class="logo" src="logo.svg" alt="logo"></a>
+
+            <button class="hamburger">&#9776;</button>
+
+            <ul class="menu">
+                <li>
+                    <a href="#hero">Start</a>
+                </li>
+                <li>
+                    <a href="#services">Usługi</a>
+                </li>
+                <li>
+                    <a href="#projects">Realizacje</a>
+                </li>
+                <li>
+                    <a href="#contact">Kontakt</a>
+                </li>
+            </ul>
+        </nav>
+        <main>
+            <section id="hero">
+                <div class="hero-content">
+                    <h1>Elewacje i docieplenia wykonane solidnie</h1>
+
+                    <p class="hero-lead">
+                        Specjalizujemy się w dociepleniach oraz wykończeniach elewacji.
+                    </p>
+
+                    <p class="hero-sub">
+                        Ponad 25 lat doświadczenia w branży.
+                    </p>
+
+                    <div class="hero-buttons">
+                        <a href="#contact" class="btn primary">Darmowa wycena</a>
+                        <a href="#projects" class="btn secondary">Zobacz realizacje</a>
+                    </div>
+                </div>
+            </section>
+            <section id="services" class="gray">
+                <div class="services-container">
+                    <h2>Nasze usługi</h2>
+
+                    <p class="services-intro">
+                        Oferujemy kompleksowe wykonanie elewacji oraz dociepleń budynków. Pracujemy solidnie, dokładnie i na sprawdzonych materiałach.
+                    </p>
+
+                    <div class="services-list">
+                        <div class="service-item">
+                            <h3>Docieplenia budynków</h3>
+                            <p>
+                                Wykonujemy kompleksowe docieplenia domów jednorodzinnych i budynków. Stosujemy sprawdzone systemy, które poprawiają komfort i zmniejszają koszty ogrzewania.
+                            </p>
+                        </div>
+                        <div class="service-item">
+                            <h3>Docieplenia fundamentów</h3>
+                            <p>
+                                Zajmujemy się izolacją fundamentów, chroniąc budynek przed wilgocią. To ważny etap, który wpływa na trwałość całej konstrukcji.
+                            </p>
+                        </div>
+                        <div class="service-item">
+                            <h3>Malowanie elewacji</h3>
+                            <p>
+                                Odświeżamy elewacje i zabezpieczamy je przed warunkami atmosferycznymi. Używamy trwałych farb, które zachowują kolor przez lata.
+                            </p>
+                        </div>
+                        <div class="service-item">
+                            <h3>Elementy dekoracyjne</h3>
+                            <p>
+                                Wykonujemy bonie, wklejki oraz inne detale elewacyjne. Dzięki nim budynek zystkuje nowoczesny i estetyczny wygląd.
+                            </p>
+                        </div>
+                        <div class="service-item">
+                            <h3>Płytki elewacyjne</h3>
+                            <p>
+                                Montujemy płytki klinkierowe oraz dekoracyjne na elewacjach. Dbamy o dokładność i estetykę wykonania każdego detalu.
+                            </p>
+                        </div>
+                        <div class="service-item">
+                            <h3>Podbitki dachowe</h3>
+                            <p>
+                                Realizujemy podbitki dachowe, które zabezpieczają dach i poprawiają jego wygląd. Stawiamy na trwałość i esetetykę wykonania.
+                            </p>
+                        </div>
+
+                        <div class="service-item">
+                            <h3>Rynny i parapety</h3>
+                            <p>
+                                Montujemy rynny i parapety zewnętrzne. Zapewniają one prawidłowe odprowadzenie wody i ochronę elewacji.
+                            </p>
+                        </div>
+
+                        <div class="service-item">
+                            <h3>Systemy dociepleń</h3>
+                            <p>
+                                Pracujemy na sprawdzonych systemach dociepleń, takich jak Tytan i Greinplast. Dzięki temu realizacje są trwałe i odporne na warunki zewnętrzne.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="projects">
+                <h2>Realizacje</h2>
+
+                <div class="projects-grid">
+                    <img src="img/projects_1.jpg">
+                    <img src="img/projects_2.jpg">
+                    <img src="img/projects_3.jpg">
+                    <img src="img/projects_4.jpg">
+                    <img src="img/projects_5.jpg">
+                    <img src="img/projects_6.jpg">
+                    <img src="img/projects_7.jpg">
+                    <img src="img/projects_8.jpg">
+                    <img src="img/projects_9.jpg">
+                    <img src="img/projects_10.jpg">
+                    <img src="img/projects_11.jpg">
+                    <img src="img/projects_12.jpg">
+                    <img src="img/projects_13.jpg">
+                    <img src="img/projects_14.jpg">
+                    <img src="img/projects_15.jpg">
+                    <img src="img/projects_16.jpg">
+                    <img src="img/projects_17.jpg">
+                    <img src="img/projects_18.jpg">
+                    <img src="img/projects_19.jpg">
+                    <img src="img/projects_20.jpg">
+                    <img src="img/projects_21.jpg">
+                    <img src="img/projects_22.jpg">
+                    <img src="img/projects_23.jpg">
+                    <img src="img/projects_24.jpg">
+                </div>
+
+                <div class="lightbox" id="lightbox">
+                    <span class="close">&times;</span>
+                    <img class="lightbox-img" src="" alt="">
+                </div>
+            </section>
+            <section id="contact" class="gray">
+                <div class="contact-content">
+                    <div class="contact-left">
+                        <h2>Kontakt</h2>
+
+                        <p class="contact-lead">
+                            Skontaktuj się z nami i otrzymaj darmową wycenę.
+                        </p>
+
+                        <div class="contact-data">
+                            <p><strong>Telefon:</strong> <a href="tel:+48665368084">+48 665 368 084</a></p>
+                            <p><strong>Email:</strong> <a href="mailto:test@test.pl">kb-ant-but11@op.pl</a></p>
+                            <p><strong>Adres:</strong> ul. Górska 25, 37-110 Żołynia</p>
+                        </div>
+                    </div>
+                    <div class="contact-right">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2555.7985566424873!2d22.301350677690998!3d50.164903971539076!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x473ce9eb76b0821d%3A0xaed3a6bba9b83c79!2sKB-ANT-BUD%20Krzysztof%20Baran!5e0!3m2!1spl!2spl!4v1777900179989!5m2!1spl!2spl" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <footer>
+            &copy; 2026 KB-ANT-BUD Krzysztof Baran. Wszelkie prawa zastrzeżone.
+        </footer>
+
+        <script>
+            const hamburger = document.querySelector('.hamburger');
+            const menu = document.querySelector('.menu');
+
+            hamburger.addEventListener('click', () => {
+                menu.classList.toggle('active');
+            });
+
+            document.querySelectorAll('.menu a').forEach(link => {
+
+                console.log('x');
+
+                link.addEventListener('click', () => {
+
+                    console.log('y');
+
+                    menu.classList.remove('active');
+                });
+            });
+
+            const images = document.querySelectorAll('.projects-grid img');
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.querySelector('.lightbox-img');
+            const close = document.querySelector('.close');
+
+            images.forEach(img => {
+                img.addEventListener('click', () => {
+                    lightbox.classList.add('active');
+                    lightboxImg.src = img.src;
+                });
+            });
+
+            close.addEventListener('click', () => {
+                lightbox.classList.remove('active');
+            });
+
+            lightbox.addEventListener('click', (e) => {
+                if (e.target === lightbox) {
+                    lightbox.classList.remove('active');
+                }
+            });
+        </script>
+    </body>
+</html>
+
+<!--
+-->
